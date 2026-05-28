@@ -11,8 +11,31 @@ const OwnersScreen = () => {
 
   const { orgs, loading } = useSelector((state) => state.org || {});
 
+  const [searchTerm, setSearchTerm] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+
+  const itemsPerPage = 10;
+
   const rows = Array.isArray(orgs) ? orgs : orgs?.content || [];
 
+  const filteredRows = rows.filter((owner) => {
+    const orgName = owner?.org?.name?.toLowerCase() || "";
+    const ownerName = owner?.name?.toLowerCase() || "";
+    const phone = owner?.phoneNumber?.toLowerCase() || "";
+
+    return (
+      orgName.includes(searchTerm.toLowerCase()) ||
+      ownerName.includes(searchTerm.toLowerCase()) ||
+      phone.includes(searchTerm.toLowerCase())
+    );
+  });
+
+  const totalPages = Math.ceil(filteredRows.length / itemsPerPage);
+
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const endIndex = startIndex + itemsPerPage;
+
+  const paginatedRows = filteredRows.slice(startIndex, endIndex);
   const [editId, setEditId] = useState(null);
 
   const [formData, setFormData] = useState({
@@ -91,6 +114,49 @@ const OwnersScreen = () => {
       <div className="card shadow-sm border-0">
         <div className="card-body">
           <div className="table-responsive">
+            <div className="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-3">
+              {/* Left Side */}
+              <div>
+                <h5 className="mb-0">Owners List</h5>
+              </div>
+
+              {/* Center Search */}
+              <div style={{ minWidth: "320px", flex: 1, maxWidth: "450px" }}>
+                <input
+                  type="text"
+                  placeholder="Search organization, owner, phone..."
+                  className="form-control"
+                  value={searchTerm}
+                  onChange={(e) => {
+                    setSearchTerm(e.target.value);
+                    setCurrentPage(1);
+                  }}
+                />
+              </div>
+
+              {/* Right Pagination */}
+              <div className="d-flex align-items-center gap-2">
+                <button
+                  className="btn btn-outline-primary btn-sm"
+                  disabled={currentPage === 1}
+                  onClick={() => setCurrentPage((prev) => prev - 1)}
+                >
+                  Prev
+                </button>
+
+                <span className="fw-semibold">
+                  {currentPage} / {totalPages || 1}
+                </span>
+
+                <button
+                  className="btn btn-outline-primary btn-sm"
+                  disabled={currentPage === totalPages || totalPages === 0}
+                  onClick={() => setCurrentPage((prev) => prev + 1)}
+                >
+                  Next
+                </button>
+              </div>
+            </div>
             <table className="table table-hover align-middle">
               <thead className="table-light">
                 <tr>
@@ -106,9 +172,12 @@ const OwnersScreen = () => {
               </thead>
 
               <tbody>
-                {rows.length ? (
-                  rows.map((owner) => {
+                {paginatedRows.length ? (
+                  paginatedRows.map((owner) => {
                     const organization = owner?.org || {};
+
+                    console.log("organation name : ", owner);
+                    
 
                     const isEditing = editId === owner?.id;
 
