@@ -59,7 +59,6 @@ function App() {
             path="organizations"
             element={<GetAllOrganizationsDetails />}
           />
-          
 
           <Route path="tenants" element={<TenantsList />} />
 
