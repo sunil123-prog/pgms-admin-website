@@ -520,6 +520,7 @@ toast.success("Organization Updated Successfully");
                           <input
                             type="text"
                             name="ownerName"
+                            disabled
                             className="form-control rounded-4 shadow-sm border-2"
                             value={formData.ownerName}
                             onChange={handleChange}
@@ -538,6 +539,7 @@ toast.success("Organization Updated Successfully");
                           <input
                             type="text"
                             name="ownerPhone"
+                            disabled
                             className="form-control rounded-4 shadow-sm border-2"
                             value={formData.ownerPhone}
                             onChange={handleChange}
@@ -556,6 +558,7 @@ toast.success("Organization Updated Successfully");
                           <input
                             type="text"
                             name="accountNumber"
+                            disabled
                             className="form-control rounded-4 shadow-sm border-2"
                             value={formData.accountNumber}
                             onChange={handleChange}
@@ -576,6 +579,7 @@ toast.success("Organization Updated Successfully");
                             name="ifscCode"
                             className="form-control rounded-4 shadow-sm border-2"
                             value={formData.ifscCode}
+                            disabled
                             onChange={handleChange}
                           />
                         ) : (
@@ -592,6 +596,7 @@ toast.success("Organization Updated Successfully");
                           <input
                             type="text"
                             name="branchName"
+                            disabled
                             className="form-control rounded-4 shadow-sm border-2"
                             value={formData.branchName}
                             onChange={handleChange}
@@ -612,6 +617,7 @@ toast.success("Organization Updated Successfully");
                             name="upiName"
                             className="form-control rounded-4 shadow-sm border-2"
                             value={formData.upiName}
+                            disabled
                             onChange={handleChange}
                           />
                         ) : (

@@ -54,12 +54,9 @@ const setupApiFallbackInterceptor = () => {
 setupApiFallbackInterceptor();
 
 
-
-
-
 // export const BASEURL = "http://10.11.111.231:8080";
 
-// export const BASEURL = "http://192.168.1.11:8080";
+// export const BASEURL = "http://192.168.1.10:8080";
 
 // export const BASEURL = "http://192.168.1.2:8080";
 

@@ -14,7 +14,7 @@ export const loginUser = createAsyncThunk(
   async (loginData, { rejectWithValue }) => {
     try {
       const response = await axios.post(
-        `${BASEURL}/api/v1/auth/login`,
+        `${BASEURL}/api/v1/auth/login/owner-app`,
         loginData,
       );
 

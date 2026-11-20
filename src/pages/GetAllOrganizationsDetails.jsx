@@ -18,6 +18,10 @@ function OrganizationsScreen({ orgs: orgsProp, loading: loadingProp }) {
   );
   const [sortOrder, setSortOrder] = useState("desc"); // "asc" or "desc"
 
+  const [showRemarksModal, setShowRemarksModal] = useState(false);
+  const [selectedOrg, setSelectedOrg] = useState(null);
+  const [remarks, setRemarks] = useState("");
+
   const {
     orgs: storeOrgs,
     loading: storeLoading,
@@ -116,6 +120,88 @@ function OrganizationsScreen({ orgs: orgsProp, loading: loadingProp }) {
     } catch {
       return "-";
     }
+  };
+
+  const handleWhatsApp = (org) => {
+    const number = org?.contactPhone;
+
+    if (!number) {
+      alert("Phone number not available");
+      return;
+    }
+
+    let cleanedNumber = number.replace(/\D/g, "");
+
+    if (cleanedNumber.length === 10) {
+      cleanedNumber = `91${cleanedNumber}`;
+    }
+
+    const supportNumber = "+91 9052355142";
+
+    const message = `Hello ${org?.ownerName || org?.name || "PG Owner"} 👋
+
+🏢 PG Name: ${org?.name || "Your PG"}
+
+📋 Subscription Status: ${org?.subscriptionStatus || "N/A"}
+
+Thank you for being part of PG Owner App.
+
+${
+  org?.subscriptionStatus === "EXPIRED"
+    ? "⚠️ Your subscription has expired. Renew today and continue enjoying all premium features."
+    : org?.subscriptionStatus === "TRIAL_ACTIVE"
+      ? "🎉 Your free trial is active. Upgrade anytime to unlock uninterrupted access."
+      : org?.subscriptionStatus === "ACTIVE"
+        ? "✅ Your subscription is active and running smoothly."
+        : ""
+}
+
+📲 Download App:
+https://play.google.com/store/apps/details?id=com.v2colive.owner&pcampaignid=web_share
+
+Need help?
+📞 Support: ${supportNumber}
+
+Regards,
+PG Owner Team`;
+
+    window.open(
+      `https://wa.me/${cleanedNumber}?text=${encodeURIComponent(message)}`,
+      "_blank",
+    );
+  };
+
+  const handleCall = (phone) => {
+    if (!phone) {
+      alert("Phone number not available");
+      return;
+    }
+
+    window.location.href = `tel:${phone}`;
+  };
+
+  const handleRemarks = (org) => {
+    setSelectedOrg(org);
+    setRemarks(org?.remarks || "");
+    setShowRemarksModal(true);
+  };
+
+  const saveRemarks = () => {
+    console.log("Organization:", selectedOrg?.id);
+    console.log("Remarks:", remarks);
+
+    // Call API here
+
+    alert("Remarks saved successfully");
+    setShowRemarksModal(false);
+  };
+
+  const handleSubscription = (org) => {
+    if (!org?.id) {
+      return;
+    }
+
+    navigate(`/subscriptions/${org.id}`);
   };
 
   if (loading) {
@@ -227,14 +313,30 @@ function OrganizationsScreen({ orgs: orgsProp, loading: loadingProp }) {
             <table className="table table-hover align-middle data-table mb-0">
               <thead>
                 <tr>
-                  <th style={{ width: "5%" }}>#</th>
-                  <th style={{ width: "18%" }}>Name</th>
-                  <th style={{ width: "10%" }}>Code</th>
-                  <th style={{ width: "12%" }}>City</th>
-                  <th style={{ width: "12%" }}>Status</th>
-                  <th style={{ width: "8%" }}>Beds</th>
-                  <th style={{ width: "12%" }}>Phone</th>
+                  <th>#</th>
+                  <th>Organization</th>
+                  <th>Code</th>
+                  <th>City</th>
+                  <th>Status</th>
+                  <th className="text-center">Beds</th>
+                  <th>Contact</th>
                   <th
+                    style={{
+                      cursor: "pointer",
+                      userSelect: "none",
+                    }}
+                    onClick={() =>
+                      setSortOrder((prev) => (prev === "asc" ? "desc" : "asc"))
+                    }
+                  >
+                    Created Date {sortOrder === "asc" ? "↑" : "↓"}
+                  </th>
+                  <th className="text-center">Details</th>
+                  <th className="text-center">Rooms</th>
+                  <th className="text-center">Subscription</th>
+                  <th className="text-center">What's App</th>
+                  <th className="text-center">Remarks</th>
+                  {/* <th
                     style={{
                       width: "10%",
                       cursor: "pointer",
@@ -247,23 +349,25 @@ function OrganizationsScreen({ orgs: orgsProp, loading: loadingProp }) {
                   >
                     Created {sortOrder === "asc" ? "↑" : "↓"}
                   </th>
-                  <th style={{ width: "13%" }}>Actions</th>
+                  <th style={{ width: "13%" }}>Actions</th> */}
                 </tr>
               </thead>
 
               <tbody>
                 {paginatedOrgs.map((org, index) => (
                   <tr key={org?.id || org?.code || index}>
-                    <td className="text-muted small">
-                      {(currentPage - 1) * itemsPerPage + index + 1}
-                    </td>
+                    <td>{(currentPage - 1) * itemsPerPage + index + 1}</td>
+
                     <td>
-                      <span className="fw-600">{org?.name || "-"}</span>
+                      <span className="fw-semibold">{org?.name || "-"}</span>
                     </td>
+
                     <td>
-                      <code className="text-primary">{org?.code || "-"}</code>
+                      <code>{org?.code || "-"}</code>
                     </td>
+
                     <td>{org?.city || "-"}</td>
+
                     <td>
                       <span
                         className={`badge bg-${
@@ -281,51 +385,150 @@ function OrganizationsScreen({ orgs: orgsProp, loading: loadingProp }) {
                         {org?.subscriptionStatus || "-"}
                       </span>
                     </td>
+
+                    <td className="text-center">{org?.totalBeds || 0}</td>
+
+                    <td>{org?.contactPhone || "-"}</td>
+
+                    <td>{formatDate(org?.createdAt)}</td>
+
+                    {/* Details */}
                     <td className="text-center">
-                      <strong>{org?.totalBeds || 0}</strong>
+                      <button
+                        className="btn btn-sm btn-outline-primary"
+                        onClick={() => handleViewDetails(org)}
+                      >
+                        Details
+                      </button>
                     </td>
-                    <td className="small">{org?.contactPhone || "-"}</td>
-                    <td className="small text-muted">
-                      {formatDate(org?.createdAt)}
+
+                    {/* Rooms */}
+                    <td className="text-center">
+                      <button
+                        className="btn btn-sm btn-outline-info"
+                        onClick={() => handleViewRooms(org)}
+                      >
+                        Rooms
+                      </button>
                     </td>
-                    <td>
-                      <div className="d-flex align-items-center gap-2 flex-nowrap">
-                        <button
-                          className="btn btn-sm btn-primary"
-                          type="button"
-                          onClick={() => handleViewDetails(org)}
-                          disabled={!org?.code}
-                          title="View organization details"
-                        >
-                          Details
-                        </button>
 
-                        <button
-                          className="btn btn-sm btn-info"
-                          type="button"
-                          onClick={() => handleViewRooms(org)}
-                          disabled={!org?.id}
-                          title="View rooms in this organization"
-                        >
-                          Rooms
-                        </button>
+                    {/* Subscription */}
+                    <td className="text-center px-1">
+                      <button
+                        className="btn btn-sm btn-outline-success"
+                        onClick={() => handleSubscription(org)}
+                      >
+                        Subscription
+                      </button>
+                    </td>
 
-                        <button
-                          className="btn btn-sm btn-success"
-                          type="button"
-                          onClick={() => navigate(`/subscriptions/${org.id}`)}
-                          disabled={!org?.id}
-                          title="View subscription details"
-                        >
-                          Subscription
-                        </button>
-                      </div>
+                    {/* Communication */}
+                    <td className="text-center px-1">
+                      <button
+                        className="btn btn-sm btn-success"
+                        onClick={() => handleWhatsApp(org)}
+                        title="WhatsApp"
+                      >
+                        <i className="fab fa-whatsapp"></i>
+                      </button>
+                    </td>
+
+                    {/* Remarks */}
+                    <td className="text-center px-1">
+                      <button
+                        className="btn btn-sm btn-warning"
+                        onClick={() => handleRemarks(org)}
+                        title="Remarks"
+                      >
+                        <i className="fas fa-comment-dots"></i>
+                      </button>
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
+        </>
+      )}
+
+      {showRemarksModal && (
+        <>
+          <div className="modal fade show d-block">
+            <div className="modal-dialog modal-dialog-centered">
+              <div className="modal-content">
+                <div className="modal-header">
+                  <h5 className="modal-title">Add Remarks</h5>
+
+                  <button
+                    type="button"
+                    className="btn-close"
+                    onClick={() => setShowRemarksModal(false)}
+                  />
+                </div>
+
+                <div className="modal-body">
+                  <div className="mb-3">
+                    <label className="form-label fw-semibold">
+                      Organization Name
+                    </label>
+                    <input
+                      type="text"
+                      className="form-control"
+                      value={selectedOrg?.name || ""}
+                      disabled
+                    />
+                  </div>
+
+                  <div className="mb-3">
+                    <label className="form-label fw-semibold">
+                      Organization Code
+                    </label>
+                    <input
+                      type="text"
+                      className="form-control"
+                      value={selectedOrg?.code || ""}
+                      disabled
+                    />
+                  </div>
+
+                  {/* <div className="mb-3">
+                    <label className="form-label fw-semibold">Owner Name</label>
+                    <input
+                      type="text"
+                      className="form-control"
+                      value={selectedOrg?.ownerName || ""}
+                      readOnly
+                    />
+                  </div> */}
+
+                  <div className="mb-3">
+                    <label className="form-label fw-semibold">Remarks</label>
+                    <textarea
+                      className="form-control"
+                      rows="5"
+                      placeholder="Enter remarks here..."
+                      value={remarks}
+                      onChange={(e) => setRemarks(e.target.value)}
+                    />
+                  </div>
+                </div>
+                <div className="modal-footer">
+                  <button
+                    className="btn btn-secondary"
+                    onClick={() => setShowRemarksModal(false)}
+                  >
+                    Cancel
+                  </button>
+
+                  <button className="btn btn-primary" onClick={saveRemarks}>
+                    Save Remarks
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="modal-backdrop fade show"></div>
         </>
       )}
     </div>

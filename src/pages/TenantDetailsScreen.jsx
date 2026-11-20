@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { fetchPendingDues } from "../store/slices/pendingDuesSlice";
 import { fetchTenantDuesHistory } from "../store/slices/tenantDuesSlice";
 import { updateTenant } from "../store/slices/tenantsSlice";
+import { toast } from "react-toastify";
 
 function TenantDetailsScreen({
   tenant: tenantProp,
@@ -203,9 +204,9 @@ function TenantDetailsScreen({
         }),
       ).unwrap();
       setIsEditing(false);
-      alert("Tenant updated successfully");
+      toast.success("Tenant updated successfully");
     } catch (updateError) {
-      alert(updateError || "Failed to update tenant");
+      toast.error(updateError || "Failed to update tenant");
     }
   };
 
@@ -256,14 +257,30 @@ function TenantDetailsScreen({
       <label className="form-label fw-semibold text-muted">{label}</label>
 
       {isEditing ? (
-        <input
-          type={type}
-          name={name}
-          disabled={disabled}
-          className="form-control rounded-4 shadow-sm"
-          value={formData?.[name] || ""}
-          onChange={handleChange}
-        />
+        name === "status" ? (
+          <select
+            name={name}
+            disabled={disabled}
+            className="form-select rounded-4 shadow-sm"
+            value={formData?.[name] || ""}
+            onChange={handleChange}
+          >
+            <option value="">Select Status</option>
+            <option value="ACTIVE">ACTIVE</option>
+            <option value="INACTIVE">INACTIVE</option>
+            <option value="LEFT">LEFT</option>
+            <option value="PENDING">PENDING</option>
+          </select>
+        ) : (
+          <input
+            type={type}
+            name={name}
+            disabled={disabled}
+            className="form-control rounded-4 shadow-sm"
+            value={formData?.[name] || ""}
+            onChange={handleChange}
+          />
+        )
       ) : (
         <div className="border rounded-4 p-3 bg-light shadow-sm">
           {formData?.[name] || "-"}
@@ -362,8 +379,8 @@ function TenantDetailsScreen({
 
           <div className="row">
             {renderField("Full Name", "fullName")}
-            {renderField("Phone", "phone")}
-            {renderField("Email", "email")}
+            {renderField("Phone", "phone", "text", true)}
+            {renderField("Email", "email", "text", true)}
             {renderField("Age", "age")}
             {renderField("Blood Group", "bloodGroup")}
             {renderField("Date Of Birth", "dateOfBirth", "date")}
@@ -399,11 +416,24 @@ function TenantDetailsScreen({
 
             {renderField("Tenure Type", "tenureType")}
 
-            {renderField("Agreement Start", "agreementStartDate", "date")}
+            {renderField(
+              "Agreement Start",
+              "agreementStartDate",
+              "date",
+              "text",
+              true,
+            )}
 
-            {renderField("Agreement End", "agreementEndDate", "date")}
+            {renderField(
+              "Agreement End",
+              "agreementEndDate",
+              "date",
+              "text",
+              true,
+            )}
 
             {renderField("Leaving Date", "leavingDate", "date")}
+            {renderField("Status", "status")}
           </div>
         </div>
 
@@ -466,12 +496,12 @@ function TenantDetailsScreen({
           </h4>
 
           <div className="row">
-            {renderField("Account Name", "accountName")}
-            {renderField("Account Number", "accountNumber")}
-            {renderField("IFSC Code", "ifscCode")}
-            {renderField("Branch Name", "branchName")}
-            {renderField("UPI Name", "upiName")}
-            {renderField("Payment Phone", "paymentPhone")}
+            {renderField("Account Name", "accountName", "text", true)}
+            {renderField("Account Number", "accountNumber", "text", true)}
+            {renderField("IFSC Code", "ifscCode", "text", true)}
+            {renderField("Branch Name", "branchName", "text", true)}
+            {renderField("UPI Name", "upiName", "text", true)}
+            {renderField("Payment Phone", "paymentPhone", "text", true)}
           </div>
         </div>
         <div className="mt-5">

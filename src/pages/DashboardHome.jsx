@@ -250,8 +250,6 @@ function DashboardHome() {
         ))}
       </div>
 
-      
-
       <div className="dashboard-section-grid">
         <section className="dashboard-panel">
           <div className="panel-heading">
@@ -384,43 +382,38 @@ function DashboardHome() {
                     <th>City</th>
                     <th>Status</th>
                     <th>Beds</th>
-                        <th>Subscription</th>
-
+                    <th>Subscription</th>
                   </tr>
                 </thead>
 
                 <tbody>
-  {recentOrgs.map((org) => (
-    <tr key={org?.id || org?.code}>
-      <td className="fw-semibold">
-        {org?.name || "-"}
-      </td>
+                  {recentOrgs.map((org) => (
+                    <tr key={org?.id || org?.code}>
+                      <td className="fw-semibold">{org?.name || "-"}</td>
 
-      <td>{org?.code || "-"}</td>
+                      <td>{org?.code || "-"}</td>
 
-      <td>{org?.city || "-"}</td>
+                      <td>{org?.city || "-"}</td>
 
-      <td>
-        <span className="status-pill">
-          {org?.subscriptionStatus || "-"}
-        </span>
-      </td>
+                      <td>
+                        <span className="status-pill">
+                          {org?.subscriptionStatus || "-"}
+                        </span>
+                      </td>
 
-      <td>{org?.totalBeds || 0}</td>
+                      <td>{org?.totalBeds || 0}</td>
 
-      <td>
-        <button
-          className="btn btn-sm btn-success"
-          onClick={() =>
-            navigate(`/subscriptions/${org.id}`)
-          }
-        >
-          View Subscription
-        </button>
-      </td>
-    </tr>
-  ))}
-</tbody>
+                      <td>
+                        <button
+                          className="btn btn-sm btn-success"
+                          onClick={() => navigate(`/subscriptions/${org.id}`)}
+                        >
+                          View Subscription
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
               </table>
             </div>
           )}

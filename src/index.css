@@ -63,6 +63,8 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+
+
 button,
 input,
 select,
@@ -75,6 +77,7 @@ textarea {
   min-height: 100vh;
   background: var(--app-bg);
 }
+
 
 /* Sidebar Refinements */
 .app-sidebar {
@@ -998,7 +1001,17 @@ textarea {
   font-size: 14px;
   border-collapse: collapse;
 }
+.data-table th,
+.data-table td {
+  vertical-align: middle;
+}
 
+.data-table th:nth-last-child(-n + 3),
+.data-table td:nth-last-child(-n + 3) {
+  /* padding-left: 1px !important; */
+  /* padding-right: 1px !important; */
+  white-space: nowrap;
+}
 .data-table thead th {
   color: var(--muted);
   font-size: 12px;
@@ -1007,7 +1020,8 @@ textarea {
   letter-spacing: 0.05em;
   background: var(--surface-soft);
   border-bottom: 1px solid var(--line);
-  padding: 16px 20px !important;
+  padding-left: 4px !important;
+  padding-right: 4px !important;
   white-space: nowrap;
   text-align: left;
 }
@@ -1015,7 +1029,8 @@ textarea {
 .data-table tbody td {
   color: var(--ink);
   vertical-align: middle;
-  padding: 16px 20px !important;
+  padding-left: 4px !important;
+  padding-right: 4px !important;
   border-bottom: 1px solid var(--line);
 }
 
@@ -1182,4 +1197,6 @@ textarea {
   .metric-card h2 {
     font-size: 26px;
   }
+
+
 }
